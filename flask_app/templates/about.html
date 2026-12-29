@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% block title %}About | NEURA{% endblock %}
+
+{% block content %}
+
+<div class="about-hero">
+        <h1>About NEURA</h1>
+    <p>An end-to-end system for segmenting brain tumors in MRI, comparing a 3D U-Net written from scratch with nnU-Net on the BraTS 2021 benchmark.</p>
+</div>
+
+<!-- What is it -->
+<div class="card">
+    <h2>What is Brain Tumor Segmentation?</h2>
+    <p>
+        Brain tumors affect over 300,000 people globally each year. Accurate delineation of tumor sub-regions from MRI scans is critical for diagnosis, surgical planning, radiotherapy targeting, and monitoring treatment response. Traditionally, this is performed manually by expert radiologists. It is a slow process that takes 30 to 90 minutes per patient and is subject to significant inter-observer variability.
+    </p>
+    <p style="margin-top:0.75rem">
+        NEURA automates this process using 3D convolutional neural networks trained on the BraTS 2021 dataset, segmenting three clinically distinct tumor sub-regions in under three minutes per scan.
+    </p>
+</div>
+
+<!-- Sub-regions -->
+<div class="about-regions">
+    <div class="region-card region-ncr">
+        <div class="region-dot" style="background:var(--ncr)"></div>
+        <h3>Necrotic Core (NCR)</h3>
+        <p>The dead tissue at the centre of the tumor. Appears hypointense on T1ce. Label 1 in BraTS.</p>
+    </div>
+    <div class="region-card region-ed">
+        <div class="region-dot" style="background:var(--ed)"></div>
+        <h3>Peritumoral Edema (ED)</h3>
+        <p>Infiltrating edema surrounding the tumor. Hyperintense on FLAIR. The largest sub-region. Label 2.</p>
+    </div>
+    <div class="region-card region-et">
+        <div class="region-dot" style="background:var(--et)"></div>
+        <h3>Enhancing Tumor (ET)</h3>
+        <p>Actively growing tumor tissue with disrupted blood-brain barrier. Bright on T1ce post-contrast. Label 4 (remapped to 3).</p>
+    </div>
+</div>
+
+<!-- Evaluation regions -->
+<div class="card" style="margin-top:0">
+    <h3>Composite Evaluation Regions</h3>
+    <p>The BraTS challenge evaluates three hierarchical regions: <strong>Whole Tumor (WT)</strong> = NCR + ED + ET. <strong>Tumor Core (TC)</strong> = NCR + ET. <strong>Enhancing Tumor (ET)</strong> = ET only. Primary metric is the Dice similarity coefficient (0 = no overlap, 1 = perfect).</p>
+</div>
+
+<!-- Pipeline -->
+<div class="card">
+    <h2>How It Works</h2>
+    <div class="pipeline">
+        <div class="pipeline-step">
+            <div class="pipeline-num">1</div>
+            <h4>Upload</h4>
+            <p>Four MRI modalities (FLAIR, T1, T1ce, T2) are uploaded as NIfTI files. Files are validated and temporarily staged.</p>
+        </div>
+        <div class="pipeline-arrow">&#8594;</div>
+        <div class="pipeline-step">
+            <div class="pipeline-num">2</div>
+            <h4>Preprocess</h4>
+            <p>Per-modality z-score normalisation using brain-masked statistics. Labels remapped for contiguous softmax output.</p>
+        </div>
+        <div class="pipeline-arrow">&#8594;</div>
+        <div class="pipeline-step">
+            <div class="pipeline-num">3</div>
+            <h4>Infer</h4>
+            <p>A 64&sup3; window slides across the whole volume with 50% overlap. Overlapping predictions are blended, so every voxel is segmented.</p>
+        </div>
+        <div class="pipeline-arrow">&#8594;</div>
+        <div class="pipeline-step">
+            <div class="pipeline-num">4</div>
+            <h4>Visualise</h4>
+            <p>Axial, coronal, and sagittal views are rendered. Dice and IoU metrics are computed if ground truth is provided.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Models -->
+{% from "_charts.html" import dice_chart %}
+{% from "_icons.html" import icon %}
+{% set m = summary.main %}
+{% set g = summary.graded %}
+{% set x = summary.extended %}
+{% set mo = summary.main_original %}
+{% set xo = summary.extended_original %}
+
+<section class="section" id="results" aria-labelledby="results-heading">
+    <div class="section-head">
+        <h2 id="results-heading" class="section-title">How the two models score</h2>
+        {% if m %}<span class="text-muted">{{ m.n }} held-out patients, never seen in training</span>{% endif %}
+    </div>
+    {% if m %}
+    <div class="card">
+        {% set series = [("nnU-Net 3d_fullres", "series-1", m, "nnunet_3d_fullres"), ("3D U-Net" ~ (", fine-tuned" if mo else ""), "series-2", m, "baseline")] %}
+        {% if mo %}{% set series = series + [("3D U-Net, original weights", "series-3", mo, "baseline")] %}{% endif %}
+        <h3 id="dice-chart-title" class="chart-title">Dice by tumor region, main test set</h3>
+        {{ dice_chart(series, "dice-chart-title") }}
+    </div>
+    {% if x %}
+    <div class="card">
+        {% set xseries = [("nnU-Net 3d_fullres", "series-1", x, "nnunet_3d_fullres"), ("3D U-Net" ~ (", fine-tuned" if xo else ""), "series-2", x, "baseline")] %}
+        {% if xo %}{% set xseries = xseries + [("3D U-Net, original weights", "series-3", xo, "baseline")] %}{% endif %}
+        <h3 id="dice-chart-ext-title" class="chart-title">Dice by tumor region, {{ x.n }} further held-out patients</h3>
+        {{ dice_chart(xseries, "dice-chart-ext-title") }}
+    </div>
+    {% endif %}
+    {% endif %}
+</section>
+
+<div class="model-grid">
+    <section class="card model-card">
+        <div class="card-head">
+            <span class="card-icon">{{ icon("layers", 20) }}</span>
+            <div><h3>3D U-Net, written from scratch</h3><p class="card-sub">The baseline: an encoder-decoder with skip connections.</p></div>
+        </div>
+        <ul class="spec-list">
+            <li><span>Channels</span><span>32, 64, 128, 256, bottleneck 512</span></li>
+            <li><span>Parameters</span><span>22.6M</span></li>
+            <li><span>Patch</span><span>64 &times; 64 &times; 64</span></li>
+            <li><span>Loss</span><span>Dice + cross-entropy</span></li>
+            <li><span>Training</span><span>150 epochs on a Kaggle T4, then 30 on a laptop GPU with half the patches centred on tumor</span></li>
+            <li><span>Inference</span><span>sliding 64&sup3; window, 50% overlap</span></li>
+        </ul>
+    </section>
+    <section class="card model-card">
+        <div class="card-head">
+            <span class="card-icon">{{ icon("cpu", 20) }}</span>
+            <div><h3>nnU-Net v2, 3d_fullres</h3><p class="card-sub">Self-configuring: it picks its own preprocessing, network and schedule.</p></div>
+        </div>
+        <ul class="spec-list">
+            <li><span>Network</span><span>six-stage U-Net with deep supervision</span></li>
+            <li><span>Patch</span><span>128 &times; 160 &times; 112</span></li>
+            <li><span>Loss</span><span>Dice + cross-entropy</span></li>
+            <li><span>Training</span><span>500 epochs over five Kaggle T4 sessions, best at epoch 248</span></li>
+            <li><span>Sampling</span><span>a third of the patches centred on tumor</span></li>
+            <li><span>Inference</span><span>sliding window with Gaussian blending</span></li>
+        </ul>
+    </section>
+</div>
+
+<section class="card">
+    <h3>Training budget</h3>
+    <p class="text-muted">The comparison is not equal compute. Epoch counts are not comparable either, so this counts what each network actually saw.</p>
+    <table class="metrics-table">
+        <thead><tr><th scope="col">Model</th><th scope="col">Patches seen</th><th scope="col">Patch size</th><th scope="col">Voxels processed</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">3D U-Net, original training</th><td>42,000</td><td>64&sup3;</td><td>11 billion</td></tr>
+            <tr><th scope="row">3D U-Net, fine-tune</th><td>33,600</td><td>64&sup3;</td><td>9 billion</td></tr>
+            <tr><th scope="row">nnU-Net, to its best epoch</th><td>124,000</td><td>128 &times; 160 &times; 112</td><td>284 billion</td></tr>
+        </tbody>
+    </table>
+</section>
+
+{% if m %}
+<section class="card">
+    <h3>How the scores were measured</h3>
+    <p>Both models were trained on the first 350 patients of BraTS 2021 in name order. The main test set is a seeded random sample of {{ m.n }} from the remaining 901{% if x %}, and the second set adds {{ x.n }} more, drawn after every design choice was fixed{% endif %}.
+    WT is the whole tumor (necrotic core, edema and enhancing tumor), TC the tumor core, ET the enhancing tumor. Dice runs from 0 to 1.</p>
+</section>
+{% endif %}
+
+{% if g %}
+<section class="card correction-card">
+    <h3>A correction to the original numbers</h3>
+    <p>The version of this project submitted for grading reported a 3D U-Net whole-tumor Dice of {{ "%.2f"|format(g.get("baseline_WT_dice", 0)) }}. That number measured the inference code, not the network: at test time it predicted a single 64&sup3; box in the centre of the scan and called everything else background. The box covers 3% of the volume and holds 18% of the tumor on average, so even a perfect network could not have scored above 0.30.</p>
+    <p>Sliding the same window over the whole scan fixed most of it without retraining. The rest came from training: the 3D U-Net drew its patches uniformly at random, so most of them held no tumor at all. A short fine-tune that centres half the patches on tumor, as nnU-Net does, closed most of the remaining gap.</p>
+</section>
+{% endif %}
+
+<!-- Dataset -->
+<div class="card">
+    <h2>Dataset: BraTS 2021</h2>
+    <p>The Brain Tumor Segmentation (BraTS) 2021 challenge dataset is the gold standard benchmark for brain tumor segmentation research.</p>
+    <div class="dataset-stats">
+        <div class="ds-stat">
+            <div class="ds-val">1,251</div>
+            <div class="ds-label">Total patients</div>
+        </div>
+        <div class="ds-stat">
+            <div class="ds-val">350</div>
+            <div class="ds-label">Used for training</div>
+        </div>
+        <div class="ds-stat">
+            <div class="ds-val">4</div>
+            <div class="ds-label">MRI modalities</div>
+        </div>
+        <div class="ds-stat">
+            <div class="ds-val">240 &times; 240 &times; 155</div>
+            <div class="ds-label">Volume dimensions</div>
+        </div>
+        <div class="ds-stat">
+            <div class="ds-val">1 mm</div>
+            <div class="ds-label">Isotropic resolution</div>
+        </div>
+    </div>
+    <p style="margin-top:1rem">All scans are co-registered, skull-stripped, and resampled to 1 mm isotropic resolution. Each patient includes FLAIR, T1, T1ce (contrast-enhanced), and T2 modalities, with expert-annotated segmentation masks.</p>
+</div>
+
+<!-- Tech stack -->
+<div class="card">
+    <h2>Built With</h2>
+    <div class="tech-categories">
+
+        <div>
+            <p class="tech-cat-label">Machine Learning &amp; Backend</p>
+            <div class="tech-icons-grid">
+                <div class="tech-icon-card">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="Python">
+                    Python 3.10
+                </div>
+                <div class="tech-icon-card">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg" alt="PyTorch">
+                    PyTorch
+                </div>
+                <div class="tech-icon-card">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg" alt="NumPy">
+                    NumPy
+                </div>
+                <div class="tech-icon-card">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/matplotlib/matplotlib-original.svg" alt="Matplotlib">
+                    Matplotlib
+                </div>
+                <div class="tech-icon-card">
+                    <span class="tech-no-icon" aria-hidden="true">nU</span>
+                    nnU-Net v2
+                </div>
+                <div class="tech-icon-card">
+                    <span class="tech-no-icon" aria-hidden="true">Nb</span>
+                    NiBabel
+                </div>
+                <div class="tech-icon-card">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flask/flask-original.svg" alt="Flask">
+                    Flask
+                </div>
+                <div class="tech-icon-card">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sqlalchemy/sqlalchemy-original.svg" alt="SQLAlchemy">
+                    SQLAlchemy
+                </div>
+                <div class="tech-icon-card">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sqlite/sqlite-original.svg" alt="SQLite">
+                    SQLite
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <p class="tech-cat-label">Web Frontend</p>
+            <div class="tech-icons-grid">
+                <div class="tech-icon-card">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" alt="HTML5">
+                    HTML5
+                </div>
+                <div class="tech-icon-card">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg" alt="CSS3">
+                    CSS3
+                </div>
+                <div class="tech-icon-card">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="JavaScript">
+                    JavaScript
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <p class="tech-cat-label">Training Infrastructure</p>
+            <div class="tech-icons-grid">
+                <div class="tech-icon-card">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kaggle/kaggle-original.svg" alt="Kaggle">
+                    Kaggle T4 GPU
+                </div>
+                <div class="tech-icon-card">
+                    <span class="tech-no-icon" style="background:#76B90018;color:#76B900" aria-hidden="true">NV</span>
+                    NVIDIA RTX 2050
+                </div>
+                <div class="tech-icon-card">
+                    <span class="tech-no-icon" style="background:#76B90018;color:#76B900" aria-hidden="true">CU</span>
+                    NVIDIA CUDA
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="action-row">
+    <a href="{{ url_for('user.index') }}" class="btn btn-primary">Try It Now</a>
+    <a href="{{ url_for('user.help_page') }}" class="btn btn-outline">View Documentation</a>
+</div>
+
+{% endblock %}

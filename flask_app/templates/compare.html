@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_scores.html" import compare_cards %}
+{% block title %}Model Comparison: {{ upload.filename }} | NEURA{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <p class="crumbs"><a href="{{ url_for('user.index') }}">Segment</a> <span aria-hidden="true">/</span> Case {{ upload.id }}</p>
+        <h1>Model Comparison</h1>
+        <p class="subtitle">
+            <span class="chip">{{ icon("file", 14) }} {{ upload.filename }}</span>
+            <span class="chip">{{ icon("compare", 14) }} 3D U-Net and nnU-Net</span>
+            <span class="badge badge-{{ upload.status }}">{{ upload.status }}</span>
+        </p>
+    </div>
+    <div class="page-actions">
+        {% if files.pred_nnunet %}<a href="{{ url_for('user.download', upload_id=upload.id, fmt='nii', model='nnunet') }}" class="btn btn-primary">{{ icon("download", 16) }} nnU-Net mask</a>{% endif %}
+        {% if files.pred_baseline %}<a href="{{ url_for('user.download', upload_id=upload.id, fmt='nii', model='baseline') }}" class="btn btn-secondary">{{ icon("download", 16) }} 3D U-Net mask</a>{% endif %}
+    </div>
+</header>
+
+{% if files.flair %}
+{% set overlays = [("pred_nnunet", "nnU-Net prediction"), ("pred_baseline", "3D U-Net prediction"), ("gt", "Ground truth")] %}
+{% include "_viewer.html" %}
+{% endif %}
+
+<section class="section" aria-labelledby="cmp-heading">
+    <div class="section-head">
+        <h2 id="cmp-heading" class="section-title">Agreement with the ground truth</h2>
+        {% if metrics_baseline and metrics_nnunet %}
+        {% set ns = namespace(n_wins=0) %}
+        {% for key in ["WT", "TC", "ET"] %}{% if metrics_nnunet.get(key ~ "_dice", 0) > metrics_baseline.get(key ~ "_dice", 0) %}{% set ns.n_wins = ns.n_wins + 1 %}{% endif %}{% endfor %}
+        <span class="text-muted">On this scan nnU-Net has the higher Dice in {{ ns.n_wins }} of 3 regions.</span>
+        {% endif %}
+    </div>
+    {% if metrics_baseline and metrics_nnunet %}
+    <ul class="chart-legend">
+        <li><span class="series-key series-1"></span>nnU-Net</li>
+        <li><span class="series-key series-2"></span>3D U-Net</li>
+    </ul>
+    {{ compare_cards(metrics_baseline, metrics_nnunet) }}
+    {% elif has_gt %}
+    <div class="empty-state">{{ icon("alert", 22) }}<p>The ground truth was uploaded but the metrics could not be computed. The server log has the details.</p></div>
+    {% else %}
+    <div class="empty-state">{{ icon("ruler", 22) }}<p>No ground truth uploaded, so the models can only be compared by eye. Add the patient's <code>_seg.nii.gz</code> to score both.</p></div>
+    {% endif %}
+</section>
+
+<details class="card static-previews"{% if not files.flair %} open{% endif %}>
+    <summary>Static previews</summary>
+    <div class="compare-grid">
+        <figure class="panel"><figcaption>FLAIR Input</figcaption>{% if mri_b64 %}<img src="data:image/png;base64,{{ mri_b64 }}" alt="FLAIR scan" class="seg-panel-img">{% endif %}</figure>
+        <figure class="panel"><figcaption>Baseline U-Net</figcaption>{% if pred_baseline_b64 %}<img src="data:image/png;base64,{{ pred_baseline_b64 }}" alt="3D U-Net prediction" class="seg-panel-img">{% endif %}</figure>
+        <figure class="panel"><figcaption>nnU-Net 3D Fullres</figcaption>{% if pred_nnunet_b64 %}<img src="data:image/png;base64,{{ pred_nnunet_b64 }}" alt="nnU-Net prediction" class="seg-panel-img">{% endif %}</figure>
+        <figure class="panel"><figcaption>Ground Truth</figcaption>{% if gt_b64 and has_gt %}<img src="data:image/png;base64,{{ gt_b64 }}" alt="Ground truth" class="seg-panel-img">{% else %}<p class="text-muted">No ground truth uploaded.</p>{% endif %}</figure>
+    </div>
+    {% if multiview_compare_b64 %}
+    <img src="data:image/png;base64,{{ multiview_compare_b64 }}" alt="Axial, coronal and sagittal views for both models and the ground truth" class="multiview-img">
+    {% endif %}
+</details>
+
+<div class="action-row">
+    <a href="{{ url_for('user.index') }}" class="btn btn-secondary">{{ icon("plus", 16) }} Segment another scan</a>
+    <a href="{{ url_for('user.download', upload_id=upload.id, fmt='png', model='comparison') }}" class="btn btn-secondary">{{ icon("download", 16) }} Comparison preview (.png)</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/niivue/niivue.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/viewer.js') }}"></script>
+{% endblock %}

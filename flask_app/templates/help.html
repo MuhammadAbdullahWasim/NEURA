@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Help | NEURA{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <h1>Help</h1>
+        <p class="subtitle">How to run a case, read the result and understand the scores.</p>
+    </div>
+</header>
+
+<div class="doc-layout">
+<nav class="doc-toc" aria-label="On this page">
+    <p class="doc-toc-title">On this page</p>
+    <ul>
+        <li><a href="#what">What NEURA does</a></li>
+        <li><a href="#upload">Segment your own scans</a></li>
+        <li><a href="#read">Read the result</a></li>
+        <li><a href="#privacy">Files and privacy</a></li>
+        <li><a href="#colours">Colours</a></li>
+        <li><a href="#models">How the models run</a></li>
+    </ul>
+</nav>
+<div class="doc-body">
+
+<section class="card doc-section" id="what">
+    <h2><span class="card-icon">{{ icon("brain", 18) }}</span>What NEURA does</h2>
+    <p>NEURA segments gliomas in brain MRI into the three regions the BraTS challenge scores:</p>
+    <ul>
+        <li><strong>Whole Tumor (WT):</strong> everything abnormal, that is necrotic core, edema and enhancing tumor</li>
+        <li><strong>Tumor Core (TC):</strong> necrotic core and enhancing tumor, the part a surgeon would remove</li>
+        <li><strong>Enhancing Tumor (ET):</strong> tissue that lights up after contrast injection</li>
+    </ul>
+    <p>It is research and teaching software. It is not a medical device and its output must not be used for diagnosis or treatment.</p>
+</section>
+
+<section class="card doc-section" id="upload">
+    <h2><span class="card-icon">{{ icon("upload", 18) }}</span>Segment your own scans</h2>
+    <ol>
+        <li>Collect the FLAIR, T1, T1 contrast (T1ce) and T2 volumes of one patient as <code>.nii.gz</code> files, co-registered and skull-stripped like BraTS data.</li>
+        <li>Name them with one shared prefix: <code>patient_flair.nii.gz</code>, <code>patient_t1.nii.gz</code>, <code>patient_t1ce.nii.gz</code>, <code>patient_t2.nii.gz</code>.</li>
+        <li>To get scores, add the expert mask as <code>patient_seg.nii.gz</code> with BraTS labels 1, 2 and 4.</li>
+        <li>Choose a model and select <strong>Segment scans</strong>. A progress page shows each step and opens the result when it is done.</li>
+    </ol>
+</section>
+
+<section class="card doc-section" id="read">
+    <h2><span class="card-icon">{{ icon("scan", 18) }}</span>Read the result</h2>
+    <ul>
+        <li><strong>All planes</strong> shows axial, coronal and sagittal slices plus a 3D rendering. Scroll over a slice to move through the volume; click to move the crosshair.</li>
+        <li><strong>Overlay</strong> switches between the prediction and the ground truth, so you can flip between them at the same position. On the comparison page you can flip between both models.</li>
+        <li><strong>Regions</strong> hides or shows each label. <strong>Overlay opacity</strong> fades the colours to see the scan underneath.</li>
+        <li>Right-drag on a slice changes brightness and contrast.</li>
+        <li><strong>Dice</strong> and <strong>IoU</strong> measure overlap with the ground truth (1 is perfect). <strong>HD95</strong> is the distance, in millimetres, within which 95% of the boundary error falls (lower is better).</li>
+        <li><strong>Download mask</strong> gives the prediction as <code>.nii.gz</code> in the same space as your scans, ready for ITK-SNAP or 3D Slicer.</li>
+    </ul>
+</section>
+
+<section class="card doc-section" id="privacy">
+    <h2><span class="card-icon">{{ icon("file", 18) }}</span>Files and privacy</h2>
+    <ul>
+        <li>Only <code>.nii.gz</code> files are accepted, up to {{ max_mb }} MB per request.</li>
+        <li>Your scans and the predicted masks are kept on this server so the viewer and downloads keep working. An administrator can delete a case, which removes its files.</li>
+        <li>Do not upload identifiable patient data to a server you do not control.</li>
+    </ul>
+</section>
+
+<section class="card doc-section" id="colours">
+    <h2><span class="card-icon">{{ icon("layers", 18) }}</span>Colours</h2>
+    <table class="metrics-table">
+        <thead><tr><th scope="col">Colour</th><th scope="col">BraTS label</th><th scope="col">Region</th></tr></thead>
+        <tbody>
+            <tr><td><span class="swatch swatch-ncr"></span></td><td>1</td><td>Necrotic and non-enhancing tumor core</td></tr>
+            <tr><td><span class="swatch swatch-ed"></span></td><td>2</td><td>Peritumoral edema</td></tr>
+            <tr><td><span class="swatch swatch-et"></span></td><td>4</td><td>Enhancing tumor</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="card doc-section" id="models">
+    <h2><span class="card-icon">{{ icon("cpu", 18) }}</span>How the models run</h2>
+    <ul>
+        <li>Scans are z-score normalised per modality inside the brain mask; label 4 is renumbered 3 internally.</li>
+        <li>3D U-Net: a 64&sup3; window slides over the whole scan with 50% overlap and Gaussian blending, then detached blobs with no tumor core are removed.</li>
+        <li>nnU-Net 3d_fullres: its own sliding window with 128 &times; 160 &times; 112 patches.</li>
+        <li>Both masks then get small-component removal and hole filling.</li>
+    </ul>
+</section>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | NEURA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Admin Dashboard</h1>
+    <p class="subtitle">Logged in as <strong>{{ session.get('admin_username') }}</strong>
+        | <a href="{{ url_for('admin.logout') }}">Logout</a></p>
+</div>
+
+<!-- MRI Uploads -->
+<div class="card">
+    <h2>MRI Uploads ({{ uploads|length }})</h2>
+    {% if uploads %}
+    <table class="metrics-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Filename</th>
+                <th>Status</th>
+                <th>Uploaded</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in uploads %}
+            <tr>
+                <td>{{ u.id }}</td>
+                <td>{{ u.filename }}</td>
+                <td><span class="badge badge-{{ u.status }}">{{ u.status }}</span></td>
+                <td>{{ u.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                    <form action="{{ url_for('admin.delete_upload', upload_id=u.id) }}"
+                          method="POST" style="display:inline"
+                          onsubmit="return confirm('Delete case #{{ u.id }} and its scans?')">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                    <a href="{{ url_for('user.progress_page', upload_id=u.id) }}"
+                       class="btn btn-outline btn-sm">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">No uploads yet.</p>
+    {% endif %}
+</div>
+
+<!-- Model Registry -->
+<div class="card">
+    <h2>Model Checkpoints</h2>
+    {% if models %}
+    <table class="metrics-table">
+        <thead>
+            <tr><th>Name</th><th>Checkpoint</th><th>Active</th><th>Loaded</th></tr>
+        </thead>
+        <tbody>
+            {% for m in models %}
+            <tr>
+                <td>{{ m.name }}</td>
+                <td><code>{{ m.checkpoint }}</code></td>
+                <td>{{ "Yes" if m.is_active else "No" }}</td>
+                <td>{{ m.loaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">No models registered.</p>
+    {% endif %}
+
+    <h3 style="margin-top:1.5rem;">Update Active Checkpoint</h3>
+    <form action="{{ url_for('admin.update_model') }}" method="POST" class="inline-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="model_name">Model Name</label>
+                <input type="text" id="model_name" name="model_name"
+                       class="text-input" value="baseline_unet">
+            </div>
+            <div class="form-group" style="flex:2">
+                <label for="checkpoint_path">Checkpoint Path (.pth)</label>
+                <input type="text" id="checkpoint_path" name="checkpoint_path"
+                       class="text-input" placeholder="checkpoints/baseline_unet_fg/best_model.pth">
+            </div>
+            <div class="form-group" style="align-self:flex-end">
+                <button type="submit" class="btn btn-primary">Update</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Recent Logs -->
+<div class="card">
+    <h2>Recent Events (last 50)</h2>
+    {% if logs %}
+    <table class="metrics-table">
+        <thead>
+            <tr><th>Time</th><th>Event</th><th>Detail</th></tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td><span class="badge badge-{{ log.event }}">{{ log.event }}</span></td>
+                <td>{{ log.detail }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">No events logged.</p>
+    {% endif %}
+</div>
+{% endblock %}

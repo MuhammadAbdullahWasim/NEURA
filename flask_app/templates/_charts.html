@@ -1,0 +1,50 @@
+{#
+  dice_chart(series, title_id): grouped horizontal bars, Dice per region per model.
+  series: list of (label, css_class, stats_dict, column_prefix); stats from results_summary.
+  Spec: <=24px bars (14px here), 4px rounded data end, square at the baseline,
+  2px gap between touching bars, hairline solid grid, legend + table view, hover titles.
+#}
+{% macro dice_chart(series, title_id) -%}
+{% set regions = [("WT", "Whole tumor"), ("TC", "Tumor core"), ("ET", "Enhancing tumor")] %}
+{% set W, left, right, top = 1080, 140, 24, 8 %}
+{% set bar, gap, group_gap = 14, 2, 22 %}
+{% set group_h = series|length * (bar + gap) - gap %}
+{% set plot_w = W - left - right %}
+{% set H = top + regions|length * (group_h + group_gap) + 28 %}
+<figure class="chart" aria-labelledby="{{ title_id }}">
+    <ul class="chart-legend">
+        {% for label, cls, stats, prefix in series %}<li><span class="series-key {{ cls }}"></span>{{ label }}</li>{% endfor %}
+    </ul>
+    <svg viewBox="0 0 {{ W }} {{ H }}" role="img" aria-labelledby="{{ title_id }}" class="chart-svg">
+        {% for t in [0, 0.25, 0.5, 0.75, 1.0] %}
+        {% set x = left + t * plot_w %}
+        <line x1="{{ x }}" x2="{{ x }}" y1="{{ top }}" y2="{{ H - 24 }}" class="chart-grid"/>
+        <text x="{{ x }}" y="{{ H - 8 }}" class="chart-tick" text-anchor="middle">{{ "%.2f"|format(t) if t not in (0, 1.0) else ("0" if t == 0 else "1") }}</text>
+        {% endfor %}
+        {% for key, name in regions %}
+        {% set gy = top + loop.index0 * (group_h + group_gap) %}
+        <text x="{{ left - 12 }}" y="{{ gy + group_h / 2 + 4 }}" class="chart-cat" text-anchor="end">{{ name }}</text>
+        {% for label, cls, stats, prefix in series %}
+        {% set v = stats.get(prefix ~ "_" ~ key ~ "_dice", 0) %}
+        {% set y = gy + loop.index0 * (bar + gap) %}
+        {% set w = [v * plot_w, 4]|max %}
+        <g class="chart-bar {{ cls }}" tabindex="0">
+            <title>{{ label }}, {{ name }}: Dice {{ "%.3f"|format(v) }}</title>
+            <path d="M{{ left }},{{ y }} h{{ w - 4 }} a4,4 0 0 1 4,4 v{{ bar - 8 }} a4,4 0 0 1 -4,4 h-{{ w - 4 }} z"/>
+        </g>
+        {% endfor %}
+        {% endfor %}
+        <line x1="{{ left }}" x2="{{ left }}" y1="{{ top }}" y2="{{ H - 24 }}" class="chart-axis"/>
+    </svg>
+    <figcaption class="chart-note">Mean Dice over the test patients. Hover a bar for its value; the table below lists them all.</figcaption>
+    <table class="metrics-table chart-table">
+        <thead><tr><th scope="col">Model</th>{% for key, name in regions %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for label, cls, stats, prefix in series %}
+        <tr><th scope="row"><span class="series-key {{ cls }}"></span>{{ label }}</th>
+            {% for key, name in regions %}<td>{{ "%.3f"|format(stats.get(prefix ~ "_" ~ key ~ "_dice", 0)) }}</td>{% endfor %}</tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</figure>
+{%- endmacro %}

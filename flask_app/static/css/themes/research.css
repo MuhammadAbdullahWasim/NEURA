@@ -1,0 +1,108 @@
+/*
+ * Theme: research
+ *
+ * The project is, at heart, a study: two models, one test set, a correction.
+ * This theme presents it the way a paper presents results: a single reading
+ * column, a serif for headings (Crimson Pro), a highly legible sans for text
+ * (Source Sans 3, open and even-width figures for patient IDs), figures with
+ * captions, and tables ruled like booktabs (heavy top and bottom rule, light
+ * rule under the header, no vertical lines).
+ *
+ * Palette
+ *   paper   #FFFFFF  page
+ *   ink     #1F2328  text
+ *   graphite#57606A  secondary text
+ *   rule    #D0D7DE  borders
+ *   ink-blue#0550AE  links and actions
+ *   margin  #F6F8FA  inset panels
+ */
+:root {
+    --bg:            #FFFFFF;
+    --bg-card:       #FFFFFF;
+    --bg-input:      #F6F8FA;
+    --text:          #1F2328;
+    --text-sub:      #3D444D;
+    --text-muted:    #57606A;
+    --border:        #D0D7DE;
+    --border-dark:   #AFB8C1;
+    --accent:        #0550AE;
+    --accent-dark:   #033D8B;
+    --accent-light:  #EEF4FC;
+    --accent-2:      #0550AE;
+    --success:       #1A7F37;
+    --warning:       #9A6700;
+    --danger:        #CF222E;
+    --radius:        8px;
+    --radius-sm:     6px;
+    --radius-lg:     10px;
+    --shadow:        none;
+    --shadow-md:     none;
+    --shadow-lg:     none;
+    --font-body:     'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+    --font-display:  'Crimson Pro', Georgia, 'Times New Roman', serif;
+    --font-data:     'Source Sans 3', system-ui, sans-serif;
+    --viewer-bg:     #0E1116;
+    --viewer-ink:    #E6EDF3;
+    --viewer-muted:  #9DA7B3;
+    --viewer-line:   #2A313B;
+    --focus-ring:    0 0 0 3px #FFFFFF, 0 0 0 5px #0550AE;
+}
+
+body { background: var(--bg); font-size: 17px; line-height: 1.6; font-variant-numeric: tabular-nums lining-nums; }
+.container { max-width: 1040px; }
+.navbar { background: #FFFFFF; border-bottom: 1px solid var(--border); }
+.nav-brand { font-family: var(--font-display); font-size: 1.35rem; letter-spacing: 0.02em; text-transform: none; font-weight: 700; }
+.nav-links a { font-size: 0.95rem; }
+
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0; }
+.hero { background: transparent; border: 0; box-shadow: none; text-align: left; padding: 1.5rem 0 2rem; border-radius: 0; }
+.hero h1 { font-size: 3rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; }
+.hero p { margin-left: 0; max-width: 38rem; }
+.hero-lede { font-size: 1.15rem; color: var(--text-sub); }
+.hero-result { font-size: 1rem; }
+.hero-result strong { font-family: var(--font-body); font-weight: 700; color: var(--text); }
+.hero-with-viewer { padding: 1.5rem 0 2rem; grid-template-columns: minmax(0, 1fr); }
+.hero-figure figcaption, .hero-caption, .static-previews figcaption { font-style: italic; color: var(--text-muted); }
+
+/* Sections read as part of one document rather than separate boxes */
+.card { border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 1.5rem 0; background: transparent; }
+.card:hover { box-shadow: none; border-color: var(--border); }
+.card h2 { font-size: 1.6rem; font-weight: 600; margin-bottom: 0.5rem; }
+.card h3 { font-size: 1.3rem; font-weight: 600; }
+.card > p { font-size: 1rem; max-width: 42rem; }
+.card-grid { gap: 2.5rem; }
+.upload-card, .demo-card { border-top: 2px solid var(--text); }
+.correction-card { border-left: 0; border-top: 2px solid var(--warning); }
+
+/* booktabs tables */
+.metrics-table { border-top: 2px solid var(--text); border-bottom: 2px solid var(--text); }
+.metrics-table thead tr { border-bottom: 1px solid var(--text); }
+.metrics-table th { text-transform: none; letter-spacing: 0; font-size: 0.95rem; color: var(--text); font-weight: 700; }
+.metrics-table td { border-bottom: 0; }
+.metrics-table td:not(:first-child) { font-family: var(--font-body); font-size: 0.95rem; }
+.metrics-table tr:hover td { background: transparent; }
+.dice-inline .dice-fill, .score-bar > span { background: var(--text-sub); }
+
+.btn { border-radius: var(--radius-sm); min-height: 44px; font-size: 1rem; }
+.btn:hover { transform: none; }
+.btn-primary { background: var(--accent); box-shadow: none; }
+.btn-primary:hover { background: var(--accent-dark); box-shadow: none; }
+.btn-secondary { background: #FFFFFF; color: var(--accent); border: 1px solid var(--border-dark); }
+.select-input { min-height: 44px; font-size: 1rem; }
+.drop-zone { background: var(--bg-input); }
+
+.about-hero { background: transparent; border: 0; box-shadow: none; text-align: left; padding-left: 0; }
+.about-hero h1 { font-size: 2.6rem; }
+.about-hero p { margin-left: 0; font-size: 1.1rem; }
+.footer { background: #FFFFFF; border-top: 1px solid var(--border); font-size: 0.9rem; }
+
+[data-theme="dark"] {
+    --bg: #16191E; --bg-card: #16191E; --bg-input: #1F242B;
+    --text: #E6EDF3; --text-sub: #C9D1D9; --text-muted: #9DA7B3;
+    --border: #30363D; --border-dark: #484F58;
+    --accent: #6CB6FF; --accent-dark: #96CCFF; --accent-light: #1B2838;
+    --focus-ring: 0 0 0 3px #16191E, 0 0 0 5px #6CB6FF;
+}
+[data-theme="dark"] body, [data-theme="dark"] .navbar, [data-theme="dark"] .footer { background: var(--bg); }
+[data-theme="dark"] .btn-primary { color: #0B1A2B; }
+[data-theme="dark"] .btn-secondary { background: transparent; }

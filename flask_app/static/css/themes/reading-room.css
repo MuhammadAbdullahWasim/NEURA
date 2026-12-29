@@ -1,0 +1,96 @@
+/*
+ * Theme: reading-room
+ *
+ * Radiologists read scans in dim rooms on dark grey workstations, so grey
+ * levels in the image are judged against a neutral surround, not white.
+ * This theme borrows that: a mid-dark neutral page (not near-black), quiet
+ * chrome, square-ish panels, and no colour except the segmentation labels
+ * and one desaturated steel blue for actions.
+ *
+ * Palette
+ *   graphite  #1C2025  page
+ *   panel     #252A31  cards and toolbars
+ *   rule      #353C45  borders
+ *   bone      #E3E6EA  text
+ *   ash       #9AA4AF  secondary text
+ *   steel     #8FB3DE  actions and focus
+ */
+:root {
+    --bg:            #1C2025;
+    --bg-card:       #252A31;
+    --bg-input:      #2B3139;
+    --text:          #E3E6EA;
+    --text-sub:      #B4BCC5;
+    --text-muted:    #9AA4AF;
+    --border:        #353C45;
+    --border-dark:   #46505B;
+    --accent:        #8FB3DE;
+    --accent-dark:   #B3CDEB;
+    --accent-light:  #2C3A4B;
+    --accent-2:      #8FB3DE;
+    --success:       #7BC89A;
+    --success-light: #22352B;
+    --warning:       #E0B45C;
+    --danger:        #E68A84;
+    --radius:        6px;
+    --radius-sm:     4px;
+    --radius-lg:     8px;
+    --shadow:        none;
+    --shadow-md:     none;
+    --shadow-lg:     0 10px 30px rgba(0, 0, 0, 0.35);
+    --font-body:     'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    --font-display:  'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    --font-data:     'IBM Plex Sans', system-ui, sans-serif;
+    --viewer-bg:     #121417;
+    --viewer-ink:    #E3E6EA;
+    --viewer-muted:  #9AA4AF;
+    --viewer-line:   #353C45;
+    --focus-ring:    0 0 0 2px #1C2025, 0 0 0 4px #8FB3DE;
+}
+
+body { background: var(--bg); color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
+.navbar { background: var(--bg-card); border-bottom: 1px solid var(--border); height: 48px; }
+.nav-brand { letter-spacing: 0.2em; font-weight: 600; font-size: 0.95rem; }
+.nav-links a { color: var(--text-muted); }
+.nav-links a:hover { background: var(--bg-input); color: var(--text); }
+.theme-toggle { display: none; }
+
+.container { max-width: 1320px; }
+.hero { background: transparent; border: 0; box-shadow: none; text-align: left; padding: 1rem 0 2rem; }
+.hero h1 { font-size: 2.2rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+.hero p { margin-left: 0; color: var(--text-sub); }
+.hero-result strong { color: var(--text); font-weight: 600; }
+.hero-with-viewer { padding: 1rem 0 2rem; }
+
+.card { background: var(--bg-card); border: 1px solid var(--border); box-shadow: none; }
+.card:hover { box-shadow: none; border-color: var(--border-dark); }
+.card h2 { font-weight: 600; color: var(--text); }
+.card > p, .text-muted { color: var(--text-muted); }
+
+.btn { border-radius: var(--radius-sm); min-height: 40px; }
+.btn:hover { transform: none; }
+.btn-primary { background: var(--accent); color: #111821; box-shadow: none; }
+.btn-primary:hover { background: var(--accent-dark); color: #111821; box-shadow: none; }
+.btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border-dark); }
+.btn-secondary:hover { background: var(--bg-input); color: var(--text); }
+
+.select-input, .text-input, .form-input { background-color: var(--bg-input); color: var(--text); border-color: var(--border-dark); }
+.drop-zone { background: var(--bg-input); border-color: var(--border-dark); color: var(--text-sub); }
+.naming-body pre, code { background: var(--bg-input); color: var(--text); }
+
+.metrics-table th { color: var(--text-muted); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.metrics-table td { color: var(--text); border-bottom-color: var(--border); }
+.metrics-table td:not(:first-child) { font-family: var(--font-body); }
+.metrics-table tr:hover td { background: var(--bg-input); }
+.dice-inline .dice-track, .score-bar { background: var(--bg-input); }
+.dice-inline .dice-fill, .score-bar > span { background: var(--text-sub); }
+.correction-card { border-left-color: var(--warning); }
+
+.viewer { border-radius: var(--radius); }
+.viewer-stage { height: 620px; }
+.alert { background: var(--bg-card); color: var(--text); border-color: var(--border-dark); }
+.badge { background: var(--bg-input); color: var(--text-sub); border-color: var(--border); }
+.footer { background: var(--bg); border-top: 1px solid var(--border); color: var(--text-muted); }
+.about-hero { background: transparent; border: 0; box-shadow: none; text-align: left; }
+.about-hero p { margin-left: 0; }
+.ds-stat, .tech-icon-card { background: var(--bg-input); border-color: var(--border); }

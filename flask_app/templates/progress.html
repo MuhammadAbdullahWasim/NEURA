@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Segmenting {{ upload.filename }} | NEURA{% endblock %}
+{% block head_extra %}<noscript><meta http-equiv="refresh" content="4"></noscript>{% endblock %}
+
+{% set steps = [("Waiting for the model", 0.0), ("Loading the four MRI scans", 0.05), ("Segmenting", 0.1),
+                ("Measuring against the ground truth", 0.8), ("Rendering preview images", 0.9)] %}
+
+{% block content %}
+<section class="progress-page card" data-progress-url="{{ url_for('user.progress_api', upload_id=upload.id) }}"
+         data-result-url="{{ result_url }}" aria-labelledby="progress-heading">
+    <div class="progress-head">
+        <span class="progress-icon">{{ icon("brain", 26) }}</span>
+        <div>
+            <h1 id="progress-heading">Segmenting {{ upload.filename }}</h1>
+            <p class="subtitle">
+                {% if job.mode == "both" %}Running the 3D U-Net and nnU-Net on the same scan.
+                {% elif job.mode == "nnunet" %}Running nnU-Net 3d_fullres.
+                {% else %}Running the 3D U-Net.{% endif %}
+                This page opens the result by itself.
+            </p>
+        </div>
+    </div>
+
+    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+         aria-valuenow="{{ (job.fraction * 100) | round | int }}" aria-labelledby="progress-stage">
+        <div class="progress-fill" style="width: {{ (job.fraction * 100) | round(1) }}%"></div>
+    </div>
+    <div class="progress-meta">
+        <p class="progress-stage" id="progress-stage" aria-live="polite">{{ job.stage }}</p>
+        <p class="progress-elapsed text-muted">{{ icon("clock", 14) }} <span data-elapsed>{{ job.elapsed | int }}</span> s</p>
+    </div>
+
+    <ol class="timeline" aria-label="Steps">
+        {% for label, at in steps %}
+        <li class="timeline-step" data-at="{{ at }}">
+            <span class="timeline-dot">
+                <span class="t-done">{{ icon("check", 14) }}</span>
+                <span class="t-active">{{ icon("loader", 14, "spin") }}</span>
+            </span>
+            <span class="timeline-label">{{ label }}</span>
+        </li>
+        {% endfor %}
+    </ol>
+
+    <div class="progress-error alert alert-error" hidden>
+        <p><strong>Segmentation failed.</strong> <span data-error></span></p>
+        <a href="{{ url_for('user.index') }}" class="btn btn-secondary">Back to upload</a>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var root = document.querySelector('.progress-page');
+    var fill = root.querySelector('.progress-fill');
+    var bar = root.querySelector('.progress-track');
+    var stage = root.querySelector('.progress-stage');
+    var elapsed = root.querySelector('[data-elapsed]');
+    var steps = Array.prototype.slice.call(root.querySelectorAll('.timeline-step'));
+    function paint(fraction, status) {
+        var active = 0;
+        steps.forEach(function (s, i) { if (fraction >= Number(s.dataset.at)) active = i; });
+        if (status === 'queued') active = 0;
+        steps.forEach(function (s, i) {
+            s.classList.toggle('done', i < active || status === 'done');
+            s.classList.toggle('active', i === active && status !== 'done');
+        });
+    }
+    function poll() {
+        fetch(root.dataset.progressUrl, { cache: 'no-store' })
+            .then(function (r) { return r.json(); })
+            .then(function (job) {
+                var pct = Math.round((job.fraction || 0) * 100);
+                fill.style.width = pct + '%';
+                bar.setAttribute('aria-valuenow', pct);
+                if (job.stage) stage.textContent = job.stage;
+                if (job.elapsed != null) elapsed.textContent = Math.round(job.elapsed);
+                paint(job.fraction || 0, job.status);
+                if (job.status === 'done') { window.location.replace(job.result_url || root.dataset.resultUrl); return; }
+                if (job.status === 'error') {
+                    var box = root.querySelector('.progress-error');
+                    box.querySelector('[data-error]').textContent = job.error || 'See the server log.';
+                    box.hidden = false;
+                    return;
+                }
+                setTimeout(poll, 1000);
+            })
+            .catch(function () { setTimeout(poll, 3000); });
+    }
+    paint({{ job.fraction }}, '{{ job.status }}');
+    poll();
+})();
+</script>
+{% endblock %}

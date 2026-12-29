@@ -1,0 +1,102 @@
+/*
+ * Theme: clinical
+ *
+ * Medical teal, Figtree + Noto Sans, visible focus and a 16px base, with the
+ * teal darkened from #0891B2 to #0E7490 so white button text passes 4.5:1.
+ *
+ * Idea: a calm, light hospital-software page in which the one dark element
+ * is the scan itself, framed like a lightbox.
+ *
+ * Palette
+ *   teal     #0E7490  actions, links, focus
+ *   ink      #12343B  text
+ *   slate    #4B5D66  secondary text
+ *   mist     #F3F8F8  page
+ *   rule     #D5E4E4  borders
+ *   pine     #15803D  positive status
+ */
+:root {
+    --bg:            #F3F8F8;
+    --bg-card:       #FFFFFF;
+    --bg-input:      #F7FBFB;
+    --text:          #12343B;
+    --text-sub:      #4B5D66;
+    --text-muted:    #65767E;
+    --border:        #D5E4E4;
+    --border-dark:   #B9CFD0;
+    --accent:        #0E7490;
+    --accent-dark:   #155E75;
+    --accent-light:  #E3F4F6;
+    --accent-2:      #0E7490;
+    --success:       #15803D;
+    --success-light: #ECF8F0;
+    --warning:       #B45309;
+    --danger:        #B91C1C;
+    --radius:        12px;
+    --radius-sm:     8px;
+    --radius-lg:     16px;
+    --shadow:        none;
+    --shadow-md:     0 1px 2px rgba(18, 52, 59, 0.06);
+    --shadow-lg:     0 8px 24px rgba(18, 52, 59, 0.08);
+    --font-body:     'Noto Sans', 'Segoe UI', system-ui, sans-serif;
+    --font-display:  'Figtree', 'Noto Sans', system-ui, sans-serif;
+    --font-data:     'Noto Sans', system-ui, sans-serif;
+    --viewer-bg:     #0D1B1E;
+    --viewer-ink:    #E6F0F1;
+    --viewer-muted:  #9DB3B7;
+    --viewer-line:   #20363B;
+    --focus-ring:    0 0 0 3px #FFFFFF, 0 0 0 6px #0E7490;
+}
+
+body { background: var(--bg); font-size: 16px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.navbar { background: #FFFFFF; border-bottom: 1px solid var(--border); height: 60px; }
+.nav-brand { letter-spacing: 0.04em; text-transform: none; font-weight: 700; color: var(--accent-dark); }
+.nav-links a { font-size: 0.95rem; padding: 0.5rem 0.9rem; }
+
+.hero {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    box-shadow: none;
+    text-align: left;
+    padding: 2.5rem;
+}
+.hero h1 { font-size: 2.75rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+.hero p { margin-left: 0; }
+.hero-lede { font-size: 1.125rem; color: var(--text-sub); }
+.hero-result strong { font-family: var(--font-display); font-weight: 700; color: var(--accent-dark); }
+
+.card { box-shadow: none; border-color: var(--border); }
+.card:hover { box-shadow: none; border-color: var(--border-dark); }
+.card h2 { font-size: 1.2rem; font-weight: 700; }
+.card > p { font-size: 0.95rem; }
+
+.btn { min-height: 44px; border-radius: var(--radius-sm); font-size: 0.95rem; }
+.btn:hover { transform: none; }
+.btn-primary { background: var(--accent); box-shadow: none; }
+.btn-primary:hover { background: var(--accent-dark); box-shadow: none; }
+.btn-secondary { background: #FFFFFF; color: var(--accent-dark); border: 1px solid var(--border-dark); }
+.btn-secondary:hover { background: var(--accent-light); color: var(--accent-dark); }
+
+.select-input { min-height: 44px; font-size: 0.95rem; }
+.drop-zone { background: var(--bg-input); border-color: var(--border-dark); }
+.drop-zone:hover, .drop-zone.drag-over { border-color: var(--accent); background: var(--accent-light); }
+
+.metrics-table th { text-transform: none; letter-spacing: 0; font-size: 0.85rem; }
+.metrics-table td:not(:first-child) { font-family: var(--font-body); }
+.dice-inline .dice-fill, .score-bar > span { background: var(--accent); }
+.correction-card { border-left-color: var(--accent); }
+.about-hero { text-align: left; }
+.about-hero p { margin-left: 0; }
+.footer { background: #FFFFFF; border-top: 1px solid var(--border); }
+
+[data-theme="dark"] {
+    --bg: #0F1B1D; --bg-card: #142427; --bg-input: #182C30;
+    --text: #E4EFF0; --text-sub: #A9BEC2; --text-muted: #86A0A5;
+    --border: #23393D; --border-dark: #2F4A4F;
+    --accent: #22A7C4; --accent-dark: #4CC0D9; --accent-light: #12343B;
+    --focus-ring: 0 0 0 3px #0F1B1D, 0 0 0 6px #22A7C4;
+}
+[data-theme="dark"] body { background: var(--bg); }
+[data-theme="dark"] .navbar, [data-theme="dark"] .hero, [data-theme="dark"] .footer { background: var(--bg-card); }
+[data-theme="dark"] .btn-primary { color: #06262D; }
+[data-theme="dark"] .btn-secondary { background: transparent; color: var(--text); }

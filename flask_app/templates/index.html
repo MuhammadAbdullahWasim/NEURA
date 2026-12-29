@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}NEURA | Brain Tumor Segmentation{% endblock %}
+
+{% block neural_bg %}{% if ui_theme == "original" %}<canvas id="neural-bg" aria-hidden="true"></canvas>{% endif %}{% endblock %}
+
+{# Headline numbers come from the larger test set when it has been evaluated #}
+{% set m = summary.extended or summary.main %}
+
+{% block content %}
+
+<section class="hero hero-with-viewer" aria-labelledby="hero-heading">
+    <div class="hero-text">
+        <h1 id="hero-heading">Brain Tumor Segmentation</h1>
+        <p class="hero-lede">Upload the four MRI scans of a glioma patient. NEURA outlines the necrotic core, the edema and the enhancing tumor in 3D, and scores the result against the radiologist's mask when you have it.</p>
+        <div class="hero-actions">
+            <a href="#upload" class="btn btn-primary btn-lg">{{ icon("upload", 18) }} Segment your scans</a>
+            <a href="#demo" class="btn btn-secondary btn-lg">{{ icon("play", 16) }} Try a demo case</a>
+        </div>
+        <ul class="hero-facts">
+            <li>{{ icon("database", 16) }} BraTS 2021, 1,251 patients</li>
+            <li>{{ icon("layers", 16) }} FLAIR, T1, T1ce, T2</li>
+            <li>{{ icon("cpu", 16) }} Runs on a laptop GPU or CPU</li>
+        </ul>
+    </div>
+
+    <div class="hero-viewer">
+        {% if featured %}
+        {% with upload = featured.upload, files = featured.files, focus = featured.focus, initial_view = "render",
+                overlays = [(featured.overlay, "Prediction"), ("gt", "Ground truth")] %}
+        {% include "_viewer.html" %}
+        {% endwith %}
+        <p class="hero-caption">{{ featured.upload.filename }}, the last case segmented here. Drag to rotate.</p>
+        {% else %}
+        <figure class="hero-figure">
+            <img src="{{ url_for('static', filename='img/hero-comparison.png') }}"
+                 alt="The same MRI slice three times: the 3D U-Net checking only one small box (Dice 0.29), the 3D U-Net after the fix and more training (0.94), and the expert outline">
+            <figcaption>Run a case and it appears here in 3D.</figcaption>
+        </figure>
+        {% endif %}
+    </div>
+</section>
+
+{% if m %}
+<section class="stat-row" aria-label="Results on held-out patients">
+    <div class="stat-tile">
+        <span class="stat-label">nnU-Net, whole tumor Dice</span>
+        <span class="stat-value">{{ "%.3f"|format(m.get("nnunet_3d_fullres_WT_dice", 0)) }}</span>
+        <span class="stat-note">{{ m.n }} held-out patients</span>
+    </div>
+    <div class="stat-tile">
+        <span class="stat-label">3D U-Net, whole tumor Dice</span>
+        <span class="stat-value">{{ "%.3f"|format(m.get("baseline_WT_dice", 0)) }}</span>
+        <span class="stat-note">written from scratch, 22.6M parameters</span>
+    </div>
+    <div class="stat-tile">
+        <span class="stat-label">Enhancing tumor Dice, nnU-Net</span>
+        <span class="stat-value">{{ "%.3f"|format(m.get("nnunet_3d_fullres_ET_dice", 0)) }}</span>
+        <span class="stat-note">the hardest of the three regions</span>
+    </div>
+    <div class="stat-tile">
+        <span class="stat-label">Cases segmented here</span>
+        <span class="stat-value">{{ "{:,}".format(total_done or 0) }}</span>
+        <span class="stat-note"><a href="{{ url_for('user.about') }}#results">How the scores were measured</a></span>
+    </div>
+</section>
+{% endif %}
+
+<section class="steps" aria-labelledby="steps-heading">
+    <h2 id="steps-heading" class="section-title">From four scans to a 3D tumor map</h2>
+    <ol class="step-list">
+        <li class="step">
+            <span class="step-icon">{{ icon("upload", 22) }}</span>
+            <h3>Upload</h3>
+            <p>FLAIR, T1, T1 contrast and T2 of one patient, plus the expert mask if you have it.</p>
+        </li>
+        <li class="step">
+            <span class="step-icon">{{ icon("sliders", 22) }}</span>
+            <h3>Normalise</h3>
+            <p>Each scan is z-scored inside the brain so scanners with different brightness agree.</p>
+        </li>
+        <li class="step">
+            <span class="step-icon">{{ icon("cpu", 22) }}</span>
+            <h3>Segment</h3>
+            <p>A sliding window labels every voxel as necrotic core, edema, enhancing tumor or healthy.</p>
+        </li>
+        <li class="step">
+            <span class="step-icon">{{ icon("box", 22) }}</span>
+            <h3>Inspect</h3>
+            <p>Scroll the slices, rotate the brain, flip to the ground truth and download the mask.</p>
+        </li>
+    </ol>
+</section>
+
+<div class="card-grid">
+
+    <section class="card upload-card" id="upload" aria-labelledby="upload-heading">
+        <div class="card-head">
+            <span class="card-icon">{{ icon("upload", 20) }}</span>
+            <div>
+                <h2 id="upload-heading">Segment your own scans</h2>
+                <p class="card-sub">Drop all files at once. Names need one shared prefix.</p>
+            </div>
+        </div>
+
+        <form action="{{ url_for('user.upload') }}" method="POST" enctype="multipart/form-data" id="upload-form">
+            <div class="drop-zone" id="drop-zone">
+                <input type="file" id="nii_files" name="nii_files" multiple accept=".gz" required aria-label="Choose NIfTI files">
+                <div class="drop-zone-icon" aria-hidden="true">{{ icon("upload", 28) }}</div>
+                <div class="drop-zone-title">Drop the .nii.gz files here</div>
+                <div class="drop-zone-sub">or click to choose them. Up to {{ config.FLASK_MAX_CONTENT_MB }} MB in total.</div>
+            </div>
+            <ul class="modality-checklist" id="modality-checklist" aria-label="Files found">
+                {% for key, label, req in [("flair", "FLAIR", True), ("t1", "T1", True), ("t1ce", "T1 contrast", True), ("t2", "T2", True), ("seg", "Mask (optional)", False)] %}
+                <li data-modality="{{ key }}" class="{{ '' if req else 'optional' }}">
+                    <span class="mod-state" aria-hidden="true">{{ icon("check", 14) }}</span>{{ label }}
+                </li>
+                {% endfor %}
+            </ul>
+            <div class="file-list" id="file-list"></div>
+            <fieldset class="model-picker">
+                <legend>Model</legend>
+                {% for value, name, desc in [("baseline", "3D U-Net", "Written from scratch for this project"),
+                                             ("nnunet", "nnU-Net", "Self-configuring, the stronger model"),
+                                             ("both", "Compare Both Models", "Run both and flip between them")] %}
+                {% if value == "baseline" or "nnunet" in config.ENABLED_MODELS %}
+                <label class="model-option">
+                    <input type="radio" name="model_choice" value="{{ value }}" {% if value == "baseline" %}checked{% endif %}
+                           data-wait="Sending the scans. This takes {{ timing[value] }} once they arrive.">
+                    <span class="model-option-body">
+                        <span class="model-option-name">{{ name }}</span>
+                        <span class="model-option-desc">{{ desc }}</span>
+                        <span class="model-option-time">{{ icon("clock", 14) }} {{ timing[value] }}</span>
+                    </span>
+                </label>
+                {% endif %}
+                {% endfor %}
+            </fieldset>
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="upload-btn">Segment scans</button>
+        </form>
+
+        <details class="naming-details">
+            <summary>How to name the files</summary>
+            <div class="naming-body">
+                <pre>patient_flair.nii.gz
+patient_t1.nii.gz
+patient_t1ce.nii.gz
+patient_t2.nii.gz
+patient_seg.nii.gz   (optional, enables scoring)</pre>
+            </div>
+        </details>
+    </section>
+
+    <section class="card demo-card" id="demo" aria-labelledby="demo-heading">
+        <div class="card-head">
+            <span class="card-icon">{{ icon("play", 20) }}</span>
+            <div>
+                <h2 id="demo-heading">Try a BraTS demo case</h2>
+                <p class="card-sub">No files needed. Every demo patient has a ground truth, so you get scores straight away.</p>
+            </div>
+        </div>
+
+        <form action="{{ url_for('user.upload') }}" method="POST" id="demo-form">
+            <div class="form-group">
+                <label for="demo_case">Patient</label>
+                <select id="demo_case" name="demo_case" class="select-input" required {% if not demo_cases %}disabled{% endif %}>
+                    <option value="">Choose a patient</option>
+                    {% for pid in demo_cases %}
+                    <option value="{{ pid }}">{{ pid }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="model_choice_demo">Model</label>
+                <select id="model_choice_demo" name="model_choice" class="select-input">
+                    <option value="baseline" data-wait="Starting the 3D U-Net.">3D U-Net, {{ timing.baseline }}</option>
+                    {% if "nnunet" in config.ENABLED_MODELS %}<option value="nnunet" data-wait="Starting nnU-Net.">nnU-Net, {{ timing.nnunet }}</option>
+                    <option value="both" data-wait="Starting both models.">Compare Both Models, {{ timing.both }}</option>{% endif %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary btn-block btn-lg" id="demo-btn"{% if not demo_cases %} disabled{% endif %}>{{ icon("play", 16) }} Run demo</button>
+        </form>
+
+        {% if not demo_cases %}
+        <p class="text-muted">No demo cases installed. Run <code>python scripts/download_weights.py</code> to add the demo patients to <code>flask_app/demo_cases/</code>.</p>
+        {% endif %}
+
+        <div class="legend-block">
+            <h3>What the colours mean</h3>
+            <ul class="label-legend">
+                <li><span class="swatch swatch-ncr"></span><span><strong>Necrotic core</strong> dead tissue at the tumor's centre</span></li>
+                <li><span class="swatch swatch-ed"></span><span><strong>Edema</strong> swelling around the tumor, bright on FLAIR</span></li>
+                <li><span class="swatch swatch-et"></span><span><strong>Enhancing tumor</strong> active tumor that lights up with contrast</span></li>
+            </ul>
+        </div>
+    </section>
+
+</div>
+
+{% if recent %}
+<section class="recent-section" aria-labelledby="recent-heading">
+    <div class="section-head">
+        <h2 id="recent-heading" class="section-title">Recent cases</h2>
+        <span class="text-muted">{{ total_done }} case{{ "" if total_done == 1 else "s" }} segmented on this server</span>
+    </div>
+    <ul class="case-grid">
+        {% for up in recent %}
+        {% set seg = up.result %}
+        {% set met = (seg.metrics.get("nnunet") or seg.metrics) if seg else {} %}
+        <li>
+            <a href="{{ url_for('user.results', upload_id=up.id) if seg and seg.model_name != 'comparison' else url_for('user.compare', upload_id=up.id) }}" class="case-card">
+                <img src="{{ url_for('user.case_thumbnail', upload_id=up.id) }}" alt="" loading="lazy" class="case-thumb">
+                <span class="case-meta">
+                    <span class="case-id">{{ up.filename }}</span>
+                    <span class="case-model">{% if seg %}{{ {"comparison": "Both models", "baseline_unet": "3D U-Net"}.get(seg.model_name, "nnU-Net") }}{% endif %}</span>
+                    {% if met and met.get("WT_dice") is not none %}<span class="case-score">WT Dice {{ "%.2f"|format(met.get("WT_dice")) }}</span>{% endif %}
+                </span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+{% if featured %}
+<script src="{{ url_for('static', filename='vendor/niivue/niivue.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/viewer.js') }}"></script>
+{% endif %}
+{% endblock %}

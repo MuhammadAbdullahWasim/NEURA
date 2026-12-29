@@ -1,0 +1,91 @@
+{#
+  Shared result widgets.
+  region_cards(metrics): one card per BraTS region with Dice as a meter, IoU and HD95.
+  makeup_bar(volumes): tall segmented bar of the predicted tumor's composition.
+#}
+{% from "_icons.html" import icon %}
+
+{% set REGIONS = [("WT", "Whole tumor", "All abnormal tissue"),
+                  ("TC", "Tumor core", "Necrotic core and enhancing tumor"),
+                  ("ET", "Enhancing tumor", "Tissue that takes up contrast")] %}
+
+{% macro region_cards(metrics) -%}
+<div class="score-grid">
+    {% for key, name, desc in REGIONS %}
+    {% set d = metrics.get(key ~ "_dice", 0) %}
+    {% set h = metrics.get(key ~ "_hd95") %}
+    <article class="score-card">
+        <header>
+            <h3>{{ name }} <span class="score-key">{{ key }}</span></h3>
+            <p>{{ desc }}</p>
+        </header>
+        <div class="score-main">
+            <span class="score-value">{{ "%.3f"|format(d) }}</span>
+            <span class="score-label">Dice</span>
+        </div>
+        <div class="meter" role="img" aria-label="Dice {{ '%.3f'|format(d) }} out of 1">
+            <span class="meter-fill" style="width: {{ (d * 100) | round(1) }}%"></span>
+        </div>
+        <dl class="score-extra">
+            <div><dt>IoU</dt><dd>{{ "%.3f"|format(metrics.get(key ~ "_iou", 0)) }}</dd></div>
+            <div><dt>HD95</dt><dd>{% if h is not none %}{{ "%.1f"|format(h) }} mm{% else %}-{% endif %}</dd></div>
+        </dl>
+    </article>
+    {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro compare_cards(mb, mn) -%}
+<div class="score-grid">
+    {% for key, name, desc in REGIONS %}
+    {% set bd = mb.get(key ~ "_dice", 0) %}
+    {% set nd = mn.get(key ~ "_dice", 0) %}
+    {% set bh = mb.get(key ~ "_hd95") %}
+    {% set nh = mn.get(key ~ "_hd95") %}
+    <article class="score-card">
+        <header>
+            <h3>{{ name }} <span class="score-key">{{ key }}</span></h3>
+            <p>{{ desc }}</p>
+        </header>
+        <div class="pair-bars">
+            {% for label, val, hd, cls in [("nnU-Net", nd, nh, "series-1"), ("3D U-Net", bd, bh, "series-2")] %}
+            <div class="pair-row">
+                <span class="pair-label"><span class="series-key {{ cls }}"></span>{{ label }}</span>
+                <span class="pair-track"><span class="pair-fill {{ cls }}" style="width: {{ (val * 100) | round(1) }}%"></span></span>
+                <span class="pair-value">{{ "%.3f"|format(val) }}</span>
+                <span class="pair-hd">{% if hd is not none %}{{ "%.1f"|format(hd) }} mm{% endif %}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+<p class="chart-note">Bars show Dice (higher is better). The figure on the right is HD95, the boundary error in millimetres (lower is better).</p>
+{%- endmacro %}
+
+{% macro makeup_bar(volumes) -%}
+{% set total = volumes.ncr + volumes.ed + volumes.et %}
+<div class="makeup">
+    <div class="makeup-total">
+        <span class="makeup-total-value">{{ "%.1f"|format(total / 1000) }}</span>
+        <span class="makeup-total-unit">cm&sup3; of predicted tumor</span>
+    </div>
+    {% if total > 0 %}
+    <div class="makeup-bar" role="img" aria-label="Necrotic core {{ '%.1f'|format(volumes.ncr / 1000) }} cubic centimetres, edema {{ '%.1f'|format(volumes.ed / 1000) }}, enhancing tumor {{ '%.1f'|format(volumes.et / 1000) }}">
+        {% for key, cls in [("ncr", "seg-ncr"), ("ed", "seg-ed"), ("et", "seg-et")] %}
+        {% set share = volumes[key] / total %}
+        {% if share > 0 %}
+        <span class="makeup-part {{ cls }}" style="flex-grow: {{ share }}" title="{{ '%.1f'|format(volumes[key] / 1000) }} cm&sup3;">
+            {% if share >= 0.12 %}{{ (share * 100) | round | int }}%{% endif %}
+        </span>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    <ul class="makeup-legend">
+        <li><span class="swatch swatch-ncr"></span>Necrotic core <strong>{{ "%.1f"|format(volumes.ncr / 1000) }} cm&sup3;</strong></li>
+        <li><span class="swatch swatch-ed"></span>Edema <strong>{{ "%.1f"|format(volumes.ed / 1000) }} cm&sup3;</strong></li>
+        <li><span class="swatch swatch-et"></span>Enhancing tumor <strong>{{ "%.1f"|format(volumes.et / 1000) }} cm&sup3;</strong></li>
+    </ul>
+</div>
+{%- endmacro %}

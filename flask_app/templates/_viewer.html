@@ -1,0 +1,66 @@
+{#
+  Interactive viewer for one case.
+  Expects: upload, files (dict from case_store.available), overlays (list of
+  (file_name, label) in display order), focus (voxel "x,y,z" or "").
+#}
+<section class="viewer" data-case="{{ upload.id }}" data-focus="{{ focus }}" data-view="{{ initial_view or 'multi' }}" aria-label="3D scan viewer">
+    <div class="viewer-toolbar">
+        <div class="viewer-group" role="group" aria-label="View">
+            <button type="button" class="viewer-btn" data-view="axial" aria-pressed="false">Axial</button>
+            <button type="button" class="viewer-btn" data-view="coronal" aria-pressed="false">Coronal</button>
+            <button type="button" class="viewer-btn" data-view="sagittal" aria-pressed="false">Sagittal</button>
+            <button type="button" class="viewer-btn" data-view="multi" aria-pressed="true">All planes</button>
+            <button type="button" class="viewer-btn" data-view="render" aria-pressed="false">3D</button>
+        </div>
+        <label class="viewer-field">
+            <span>Scan</span>
+            <select data-scan class="select-input select-compact">
+                {% for key, label in [("flair", "FLAIR"), ("t1ce", "T1 contrast"), ("t1", "T1"), ("t2", "T2")] %}
+                {% if files.get(key) %}<option value="{{ key }}">{{ label }}</option>{% endif %}
+                {% endfor %}
+            </select>
+        </label>
+    </div>
+
+    <div class="viewer-body">
+        <div class="viewer-stage">
+            <canvas class="viewer-canvas" aria-label="MRI scan with tumor segmentation overlay"></canvas>
+            <p class="viewer-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <aside class="viewer-panel">
+            <fieldset class="viewer-fieldset">
+                <legend>Overlay</legend>
+                {% for name, label in overlays if files.get(name) %}
+                <label class="viewer-radio">
+                    <input type="radio" name="overlay-{{ upload.id }}" value="{{ name }}" data-overlay {% if loop.first %}checked{% endif %}>
+                    {{ label }}
+                </label>
+                {% endfor %}
+                <label class="viewer-radio">
+                    <input type="radio" name="overlay-{{ upload.id }}" value="" data-overlay>
+                    Scan only
+                </label>
+            </fieldset>
+
+            <fieldset class="viewer-fieldset">
+                <legend>Regions</legend>
+                <label class="viewer-check"><input type="checkbox" value="1" data-label checked><span class="swatch swatch-ncr"></span>Necrotic core</label>
+                <label class="viewer-check"><input type="checkbox" value="2" data-label checked><span class="swatch swatch-ed"></span>Edema</label>
+                <label class="viewer-check"><input type="checkbox" value="3" data-label checked><span class="swatch swatch-et"></span>Enhancing tumor</label>
+            </fieldset>
+
+            <label class="viewer-field viewer-field-stack">
+                <span>Overlay opacity</span>
+                <input type="range" min="0" max="100" value="55" data-opacity>
+            </label>
+
+            <p class="viewer-readout" aria-live="off">Click the scan to inspect a voxel.</p>
+            <p class="viewer-hint">Scroll to move through slices. Right-drag to adjust contrast. In 3D, drag to rotate.</p>
+        </aside>
+    </div>
+
+    <div class="viewer-fallback" hidden>
+        <p>The interactive viewer needs WebGL2, which this browser does not provide. The static previews below show the same result.</p>
+    </div>
+</section>

@@ -1,0 +1,155 @@
+/*
+ * Theme: studio (default)
+ *
+ * A polished product look for a neuroimaging tool. The page is quiet: cool
+ * off-white canvas, white surfaces, soft layered shadows, Geist throughout.
+ * One element carries the identity: the hero is a deep-navy "scanner room"
+ * panel where the live 3D brain sits under a soft cobalt glow, the colour of
+ * light from a monitor in a dark reading room.
+ *
+ * Palette
+ *   canvas   #F5F7FA  page
+ *   surface  #FFFFFF  cards
+ *   ink      #172033  text
+ *   slate    #4A5568  secondary text
+ *   cobalt   #2F5BEA  actions, focus, meters
+ *   night    #0B1530  hero panel and viewer
+ */
+:root {
+    --bg:            #F5F7FA;
+    --bg-card:       #FFFFFF;
+    --bg-input:      #F8FAFC;
+    --text:          #172033;
+    --text-sub:      #4A5568;
+    --text-muted:    #6B7588;
+    --border:        #E3E8EF;
+    --border-dark:   #CBD3DF;
+    --accent:        #2F5BEA;
+    --accent-dark:   #2247C4;
+    --accent-light:  #EEF2FE;
+    --accent-2:      #2F5BEA;
+    --success:       #12805C;
+    --success-light: #E8F6F0;
+    --warning:       #B54708;
+    --warning-light: #FEF6EE;
+    --danger:        #C4320A;
+    --danger-light:  #FEF3F2;
+    --radius:        14px;
+    --radius-sm:     10px;
+    --radius-lg:     22px;
+    --shadow:        0 1px 2px rgba(23, 32, 51, 0.04), 0 1px 3px rgba(23, 32, 51, 0.06);
+    --shadow-md:     0 4px 12px rgba(23, 32, 51, 0.07), 0 1px 3px rgba(23, 32, 51, 0.05);
+    --shadow-lg:     0 24px 48px -12px rgba(11, 21, 48, 0.35);
+    --font-body:     'Geist', 'Segoe UI', system-ui, sans-serif;
+    --font-display:  'Geist', 'Segoe UI', system-ui, sans-serif;
+    --font-data:     'Geist', system-ui, sans-serif;
+    --viewer-bg:     #060D20;
+    --viewer-ink:    #E6ECF7;
+    --viewer-muted:  #93A0BA;
+    --viewer-line:   #1C2A4A;
+    --icon-bg:       #EEF2FE;
+    --icon-fg:       #2F5BEA;
+    --focus-ring:    0 0 0 3px rgba(47, 91, 234, 0.35);
+    --night:         #0B1530;
+}
+
+body { background: var(--bg); font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; letter-spacing: -0.005em; }
+.container { max-width: 1240px; padding-top: 2rem; }
+
+/* Navigation */
+.navbar { background: rgba(255, 255, 255, 0.86); backdrop-filter: saturate(160%) blur(10px); border-bottom: 1px solid var(--border); height: 60px; }
+.nav-brand { display: inline-flex; align-items: center; gap: 0.55rem; letter-spacing: 0.02em; text-transform: none; font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.nav-brand .brand-mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--night); color: #fff; }
+.nav-links a { color: var(--text-sub); font-weight: 500; border-radius: 8px; }
+.nav-links a:hover { background: var(--bg-input); color: var(--text); }
+.nav-links a.active { color: var(--text); background: var(--accent-light); }
+.theme-toggle { border-radius: 10px; }
+
+/* Hero: the scanner-room panel */
+.hero {
+    position: relative;
+    background:
+        radial-gradient(60% 80% at 78% 45%, rgba(47, 91, 234, 0.28), transparent 70%),
+        var(--night);
+    border: 1px solid #16234A;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    color: #E6ECF7;
+    text-align: left;
+    padding: 2.5rem;
+    overflow: hidden;
+}
+.hero-with-viewer { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem; padding: 2.5rem; }
+.hero h1 { color: #FFFFFF; font-size: 3rem; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
+.hero p { margin-left: 0; }
+.hero .hero-lede { color: #C3CDE2; font-size: 1.1rem; line-height: 1.6; }
+.hero-facts { color: #93A0BA; }
+.hero-facts .icon { color: #7EA0FF; }
+.hero .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 6px 18px -6px rgba(47, 91, 234, 0.8); }
+.hero .btn-primary:hover { background: #3D69F5; }
+.hero .btn-secondary { background: rgba(255, 255, 255, 0.06); color: #E6ECF7; border: 1px solid rgba(255, 255, 255, 0.16); }
+.hero .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.hero .viewer { border-color: #1C2A4A; box-shadow: 0 0 0 1px rgba(126, 160, 255, 0.06), 0 30px 60px -20px rgba(0, 0, 0, 0.6); }
+.hero .hero-caption, .hero .hero-figure figcaption { color: #93A0BA; }
+.hero-viewer .viewer-stage { height: 440px; }
+
+/* Cards and sections */
+.card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card:hover { box-shadow: var(--shadow); border-color: var(--border); }
+.card h2 { font-size: 1.15rem; font-weight: 650; letter-spacing: -0.01em; }
+.stat-tile, .step, .score-card, .case-card, .empty-state { border-radius: var(--radius); box-shadow: var(--shadow); }
+.stat-value, .score-value, .makeup-total-value { font-weight: 650; letter-spacing: -0.03em; }
+.case-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.section-title { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+
+/* Buttons and inputs */
+.btn { border-radius: var(--radius-sm); font-weight: 600; letter-spacing: 0; }
+.btn:hover { transform: none; }
+.btn-primary { background: var(--accent); color: #fff; box-shadow: 0 1px 2px rgba(23, 32, 51, 0.12); }
+.btn-primary:hover { background: var(--accent-dark); color: #fff; box-shadow: 0 4px 12px -4px rgba(47, 91, 234, 0.6); }
+.btn-secondary { background: #fff; color: var(--text); border: 1px solid var(--border-dark); box-shadow: 0 1px 2px rgba(23, 32, 51, 0.05); }
+.btn-secondary:hover { background: var(--bg-input); color: var(--text); border-color: var(--border-dark); }
+.select-input { border-radius: var(--radius-sm); min-height: 44px; background-color: #fff; }
+.drop-zone { border-radius: var(--radius); border: 1.5px dashed var(--border-dark); background: var(--bg-input); }
+.drop-zone:hover, .drop-zone.drag-over { border-color: var(--accent); background: var(--accent-light); }
+.drop-zone-icon { color: var(--accent); }
+
+/* Viewer frame on results pages */
+.viewer { border-radius: var(--radius); border-color: var(--viewer-line); box-shadow: var(--shadow-md); }
+.viewer-btn[aria-pressed="true"] { background: rgba(126, 160, 255, 0.14); color: #fff; border-color: rgba(126, 160, 255, 0.25); }
+
+/* Tables */
+.metrics-table th { text-transform: none; letter-spacing: 0; font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+.metrics-table td:not(:first-child) { font-family: var(--font-body); }
+
+/* About */
+.about-hero { text-align: left; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.about-hero p { margin-left: 0; }
+.about-hero h1 { font-size: 2.4rem; letter-spacing: -0.03em; }
+.correction-card { border-left: 3px solid var(--accent); }
+.footer { background: transparent; border-top: 1px solid var(--border); color: var(--text-muted); }
+
+/* Dark mode */
+[data-theme="dark"] {
+    --bg: #0A1020; --bg-card: #111A2E; --bg-input: #15203A;
+    --text: #E6ECF7; --text-sub: #B0BCD4; --text-muted: #8A97B2;
+    --border: #1F2B47; --border-dark: #2C3B5E;
+    --accent: #5B82FF; --accent-dark: #7A9BFF; --accent-light: #17244A;
+    --icon-bg: #17244A; --icon-fg: #8FAEFF;
+    --success: #3CCB8F; --success-light: #0E2A22;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
+    --focus-ring: 0 0 0 3px rgba(91, 130, 255, 0.45);
+}
+[data-theme="dark"] body { background: var(--bg); }
+[data-theme="dark"] .navbar { background: rgba(10, 16, 32, 0.86); }
+[data-theme="dark"] .hero { border-color: #1C2A4A; }
+[data-theme="dark"] .btn-secondary { background: var(--bg-card); color: var(--text); }
+[data-theme="dark"] .select-input { background-color: var(--bg-input); color: var(--text); }
+[data-theme="dark"] .nav-brand .brand-mark { background: var(--accent); }
+
+@media (max-width: 760px) {
+    .hero, .hero-with-viewer { padding: 1.5rem; }
+    .hero h1 { font-size: 2.2rem; }
+    .hero-viewer .viewer-stage { height: 320px; }
+}

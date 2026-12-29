@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_scores.html" import region_cards, makeup_bar %}
+{% block title %}Results: {{ upload.filename }} | NEURA{% endblock %}
+
+{% set model_label = "nnU-Net 3d_fullres" if model_key == "nnunet" else "3D U-Net" %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <p class="crumbs"><a href="{{ url_for('user.index') }}">Segment</a> <span aria-hidden="true">/</span> Case {{ upload.id }}</p>
+        <h1>Segmentation Results</h1>
+        <p class="subtitle">
+            <span class="chip">{{ icon("file", 14) }} {{ upload.filename }}</span>
+            <span class="chip">{{ icon("cpu", 14) }} {{ model_label }}</span>
+            <span class="badge badge-{{ upload.status }}">{{ upload.status }}</span>
+        </p>
+    </div>
+    <div class="page-actions">
+        {% if files.get("pred_" ~ model_key) %}
+        <a href="{{ url_for('user.download', upload_id=upload.id, fmt='nii') }}" class="btn btn-primary">{{ icon("download", 16) }} Mask (.nii.gz)</a>
+        {% endif %}
+        <a href="{{ url_for('user.download', upload_id=upload.id, fmt='png') }}" class="btn btn-secondary">{{ icon("download", 16) }} Preview (.png)</a>
+    </div>
+</header>
+
+{% if files.flair %}
+{% set overlays = [("pred_" ~ model_key, model_label ~ " prediction"), ("gt", "Ground truth")] %}
+{% include "_viewer.html" %}
+{% endif %}
+
+<section class="section" aria-labelledby="metrics-heading">
+    <div class="section-head">
+        <h2 id="metrics-heading" class="section-title">Agreement with the ground truth</h2>
+        {% if metrics %}<span class="text-muted">Dice and IoU: 1 is a perfect match. HD95: boundary error in mm, lower is better.</span>{% endif %}
+    </div>
+    {% if metrics %}
+    {{ region_cards(metrics) }}
+    {% elif has_gt %}
+    <div class="empty-state">{{ icon("alert", 22) }}<p>The ground truth was uploaded but the metrics could not be computed. The server log has the details.</p></div>
+    {% else %}
+    <div class="empty-state">{{ icon("ruler", 22) }}<p>No ground truth uploaded, so there is nothing to score against. Add the patient's <code>_seg.nii.gz</code> to see Dice, IoU and HD95.</p></div>
+    {% endif %}
+</section>
+
+{% if volumes %}
+<section class="section" aria-labelledby="volume-heading">
+    <div class="section-head">
+        <h2 id="volume-heading" class="section-title">What the predicted tumor is made of</h2>
+        <span class="text-muted">BraTS scans are 1 mm isotropic, so one voxel is one cubic millimetre.</span>
+    </div>
+    <div class="card">{{ makeup_bar(volumes) }}</div>
+</section>
+{% endif %}
+
+<details class="card static-previews"{% if not files.flair %} open{% endif %}>
+    <summary>Static previews</summary>
+    <div class="panel-grid">
+        <figure class="panel">
+            <figcaption>FLAIR Input</figcaption>
+            {% if mri_b64 %}<img src="data:image/png;base64,{{ mri_b64 }}" alt="FLAIR scan, axial slice" class="seg-panel-img">{% endif %}
+        </figure>
+        <figure class="panel">
+            <figcaption>Predicted Mask</figcaption>
+            {% if pred_b64 %}<img src="data:image/png;base64,{{ pred_b64 }}" alt="Predicted segmentation on the FLAIR scan" class="seg-panel-img">{% endif %}
+        </figure>
+        <figure class="panel">
+            <figcaption>Ground Truth{% if not has_gt %} (not uploaded){% endif %}</figcaption>
+            {% if gt_b64 and has_gt %}<img src="data:image/png;base64,{{ gt_b64 }}" alt="Ground truth segmentation" class="seg-panel-img">
+            {% else %}<p class="text-muted">No ground truth uploaded.</p>{% endif %}
+        </figure>
+    </div>
+    {% if multiview_b64 %}
+    <img src="data:image/png;base64,{{ multiview_b64 }}" alt="Axial, coronal and sagittal views through the largest tumor cross-section" class="multiview-img">
+    {% endif %}
+</details>
+
+<div class="action-row">
+    <a href="{{ url_for('user.index') }}" class="btn btn-secondary">{{ icon("plus", 16) }} Segment another scan</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/niivue/niivue.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/viewer.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Admin Login | NEURA{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="card auth-card">
+        <div style="margin-bottom:1.75rem">
+            <div class="hero-badge" style="margin-bottom:0.85rem">Administrator</div>
+            <h2>Sign in to NEURA</h2>
+            <p class="text-muted" style="margin-top:0.3rem; font-size:0.85rem">Restricted to authorised users only.</p>
+        </div>
+        <form action="{{ url_for('admin.login') }}" method="POST">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" class="text-input"
+                       required autocomplete="username" placeholder="Enter username">
+            </div>
+            <div class="form-group" style="margin-bottom:1.5rem">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="text-input"
+                       required autocomplete="current-password" placeholder="Enter password">
+            </div>
+            <button type="submit" class="btn btn-primary">Sign in</button>
+        </form>
+        <p class="text-muted" style="margin-top:1.25rem; font-size:0.78rem; text-align:center">
+            The first admin account is set with <code>NEURA_ADMIN_PASSWORD</code> when the server starts.
+        </p>
+    </div>
+</div>
+{% endblock %}
