@@ -1,0 +1,13 @@
+.git
+.github
+**/__pycache__
+**/*.pyc
+.env
+data/
+release/
+nnunet_data/
+flask_app/*.db
+flask_app/uploads/
+flask_app/results/
+notebooks/
+docs/design-variants/

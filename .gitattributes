@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.bat text eol=crlf
+*.gz binary
+*.png binary
+*.gif binary
+flask_app/static/vendor/** linguist-vendored
+notebooks/** linguist-documentation

@@ -1,0 +1,27 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+      - name: Install dependencies (CPU PyTorch)
+        run: |
+          pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install nibabel==5.1.0 SimpleITK==2.3.1 numpy==1.26.4 scipy==1.11.4 \
+            scikit-image==0.22.0 pandas==2.1.4 matplotlib==3.8.2 flask==3.0.0 \
+            flask-sqlalchemy==3.1.1 werkzeug==3.0.1 sqlalchemy==2.0.23 pyflakes
+      - name: Lint
+        run: python -m pyflakes config.py run.py models evaluation flask_app training scripts tests
+      - name: Unit and route tests
+        env:
+          NEURA_ADMIN_PASSWORD: admin
+        run: python -m unittest discover -s tests -v

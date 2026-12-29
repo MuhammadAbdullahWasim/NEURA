@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local settings and secrets
+.env
+
+# Model weights: published as release assets, fetched by scripts/download_weights.py
+checkpoints/**/*.pth
+checkpoints/**/finetune.log
+
+# Release assets built by scripts/export_release_weights.py
+release/
+
+# The BraTS dataset is not part of this repository, except three demo patients
+data/
+flask_app/demo_cases/*
+!flask_app/demo_cases/README.md
+!flask_app/demo_cases/BraTS2021_01016/
+!flask_app/demo_cases/BraTS2021_01047/
+!flask_app/demo_cases/BraTS2021_01520/
+
+# Runtime state of the web app
+flask_app/*.db
+flask_app/uploads/
+flask_app/results/
+nnunet_data/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
