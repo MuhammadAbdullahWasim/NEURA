@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and cite BraTS 2021 and nnU-Net for the data and the method."
+title: "NEURA: brain tumor segmentation with nnU-Net and a 3D U-Net baseline"
+authors:
+  - family-names: Abdullah
+    given-names: Muhammad
+license: MIT
+version: 1.0
+date-released: 2026-12-29
+repository-code: "https://github.com/MuhammadAbdullahWasim/NEURA"
+keywords:
+  - brain tumor segmentation
+  - BraTS 2021
+  - nnU-Net
+  - 3D U-Net
+  - medical imaging
+references:
+  - type: article
+    title: "The RSNA-ASNR-MICCAI BraTS 2021 Benchmark on Brain Tumor Segmentation and Radiogenomic Classification"
+    authors:
+      - family-names: Baid
+        given-names: Ujjwal
+    year: 2021
+    identifiers:
+      - type: other
+        value: "arXiv:2107.02314"
+  - type: article
+    title: "nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation"
+    authors:
+      - family-names: Isensee
+        given-names: Fabian
+    journal: "Nature Methods"
+    volume: 18
+    start: 203
+    end: 211
+    year: 2021
