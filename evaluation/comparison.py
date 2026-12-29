@@ -74,7 +74,7 @@ def _baseline_predict(
     volume with 50 percent overlap, blends the overlapping softmax outputs with
     a Gaussian weight map, then drops detached blobs with no tumour core.
 
-    strategy="centre" reproduces the original submission: one patch from the
+    strategy="centre" reproduces the first version: one patch from the
     centre of the volume, with every voxel outside it left as background. That
     box covers about 3 percent of the scan and caps WT Dice near 0.30 even for
     a perfect network, so it is kept only to reproduce the old numbers.
@@ -369,7 +369,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--test-set", choices=("main", "extended"), default="main",
-        help="main: the 10 patients reported since the original submission; "
+        help="main: the original 10 test patients; "
              "extended: 100 further held-out patients",
     )
     p.add_argument(

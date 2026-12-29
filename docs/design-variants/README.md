@@ -6,7 +6,7 @@ to one you prefer is a setting, not a rewrite.
 | Variant | Idea | Stylesheet |
 |---|---|---|
 | `studio` (default) | A polished product look: Geist type, white cards with soft shadows, and one signature element, a deep-navy "scanner room" hero where the live 3D brain sits under a cobalt glow | `themes/studio.css` |
-| `original` | The look of the submitted project: Inter, blue accent, animated network background | `flask_app/static/css/style.css` only |
+| `original` | The look of the first version: Inter, blue accent, animated network background | `flask_app/static/css/style.css` only |
 | `clinical` | Calm hospital software. Teal, Figtree and Noto Sans, 44 px touch targets, strong focus rings | `themes/clinical.css` |
 | `reading-room` | A radiology workstation: mid-dark neutral greys so the scan's grey levels read correctly, no colour except the tumor labels | `themes/reading-room.css` |
 | `research` | The project as a paper: one reading column, Crimson Pro headings, Source Sans 3 text, booktabs tables, captioned figures | `themes/research.css` |

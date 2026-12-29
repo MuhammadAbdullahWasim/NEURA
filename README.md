@@ -4,7 +4,7 @@
 
 NEURA segments gliomas in multi-modal brain MRI (BraTS 2021) into necrotic core, edema and enhancing tumor. It includes a 3D U-Net written from scratch, an nnU-Net v2 `3d_fullres` model, a reproducible held-out evaluation, and a web app with an interactive 3D viewer.
 
-It started as a final year project (BS Computer Science, Virtual University of Pakistan, 2026) built on a 4 GB laptop GPU and free Kaggle T4 sessions.
+Everything was built and trained on a 4 GB laptop GPU and free Kaggle T4 sessions.
 
 ![A rotating 3D brain with the predicted tumor in green and red](docs/demo.gif)
 
@@ -18,7 +18,7 @@ It started as a final year project (BS Computer Science, Virtual University of P
 
 Two held-out test sets, never used for training or for any design decision:
 
-- **Main**: 10 patients, the set reported since the original submission
+- **Main**: 10 patients, the original test set
 - **Extended**: 100 further patients, drawn after every design choice was fixed
 
 Dice (higher is better) and HD95 in mm (lower is better), mean over patients:
@@ -36,11 +36,11 @@ WT is the whole tumor, TC the tumor core (necrotic core and enhancing tumor), ET
 
 HD95 follows the BraTS convention: a region missed entirely scores 373 mm, so a few misses move a mean a long way. On the extended set the 3D U-Net misses the enhancing tumor in 5 of 100 patients and nnU-Net in 4; median HD95 is 1.4 to 2.2 mm for both models in every region. On the main set the 3D U-Net's ET mean comes from one patient (BraTS2021_01520) where it predicted no enhancing tumor.
 
-### What changed since the graded version
+### What changed from the first version
 
 ![One slice before the fix, after it, and the expert outline](docs/figures/comparison.png)
 
-The submitted project reported a 3D U-Net at WT 0.248, TC 0.135, ET 0.132. Two things were wrong with that baseline, and both are fixed here.
+The first version reported the 3D U-Net at WT 0.248, TC 0.135, ET 0.132. Two things were wrong with that baseline, and both are fixed here.
 
 **Inference only looked at the middle of the scan.** The network was trained on 64³ patches to fit 4 GB of VRAM, and at test time it predicted a single 64³ box from the centre of the volume and called everything else background. That box is 3% of the scan and holds 18% of the tumor on average, so even a perfect network would have averaged no more than about 0.30 WT Dice. [`models/sliding_window.py`](models/sliding_window.py) now slides the same window over the whole volume with 50% overlap and Gaussian blending, then drops detached blobs that contain no tumor core (threshold chosen on 15 other held-out patients). No retraining was needed for this step.
 
@@ -103,7 +103,7 @@ Only the ten demo patients are shared here, three in [`flask_app/demo_cases/`](f
 ```bash
 python -m evaluation.comparison --hd95                         # main test set, both models
 python -m evaluation.comparison --hd95 --test-set extended     # 100 further patients
-python -m evaluation.comparison --baseline-strategy centre --skip-nnunet   # the graded baseline
+python -m evaluation.comparison --baseline-strategy centre --skip-nnunet   # the first version's baseline
 python -m evaluation.comparison --baseline-checkpoint checkpoints/baseline_unet/best_model.pth --skip-nnunet
 ```
 

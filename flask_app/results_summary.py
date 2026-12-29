@@ -38,14 +38,14 @@ def _means(path: Path) -> Optional[dict]:
 @lru_cache(maxsize=1)
 def summary() -> dict:
     """
-    {"main": {...}, "extended": {...} or None, "graded": {...}} where each dict
+    {"main": {...}, "extended": {...} or None, "first_version": {...}} where each dict
     maps CSV column names (e.g. baseline_WT_dice) to the mean over patients.
     """
     logs = Path(config.LOG_DIR)
     return {
         "main": _means(logs / "model_comparison.csv"),
         "extended": _means(logs / "model_comparison_extended.csv"),
-        "graded": _means(logs / "model_comparison_centre_patch.csv"),
+        "first_version": _means(logs / "model_comparison_centre_patch.csv"),
         "main_original": _means(logs / "model_comparison_original_weights.csv"),
         "extended_original": _means(logs / "model_comparison_extended_original_weights.csv"),
     }

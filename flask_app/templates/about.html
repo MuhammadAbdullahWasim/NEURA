@@ -78,7 +78,7 @@
 {% from "_charts.html" import dice_chart %}
 {% from "_icons.html" import icon %}
 {% set m = summary.main %}
-{% set g = summary.graded %}
+{% set g = summary.first_version %}
 {% set x = summary.extended %}
 {% set mo = summary.main_original %}
 {% set xo = summary.extended_original %}
@@ -161,7 +161,7 @@
 {% if g %}
 <section class="card correction-card">
     <h3>A correction to the original numbers</h3>
-    <p>The version of this project submitted for grading reported a 3D U-Net whole-tumor Dice of {{ "%.2f"|format(g.get("baseline_WT_dice", 0)) }}. That number measured the inference code, not the network: at test time it predicted a single 64&sup3; box in the centre of the scan and called everything else background. The box covers 3% of the volume and holds 18% of the tumor on average, so even a perfect network could not have scored above 0.30.</p>
+    <p>The first version of this project reported a 3D U-Net whole-tumor Dice of {{ "%.2f"|format(g.get("baseline_WT_dice", 0)) }}. That number measured the inference code, not the network: at test time it predicted a single 64&sup3; box in the centre of the scan and called everything else background. The box covers 3% of the volume and holds 18% of the tumor on average, so even a perfect network could not have scored above 0.30.</p>
     <p>Sliding the same window over the whole scan fixed most of it without retraining. The rest came from training: the 3D U-Net drew its patches uniformly at random, so most of them held no tumor at all. A short fine-tune that centres half the patches on tumor, as nnU-Net does, closed most of the remaining gap.</p>
 </section>
 {% endif %}
