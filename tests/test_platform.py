@@ -16,7 +16,7 @@ from unittest.mock import patch
 import numpy as np
 
 os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
-os.environ.setdefault("NEURA_ADMIN_PASSWORD", "admin")
+os.environ["NEURA_ADMIN_PASSWORD"] = "admin"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from evaluation.metrics import HD95_EMPTY_PENALTY, compute_metrics, hd95  # noqa: E402

@@ -17,7 +17,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
-os.environ.setdefault("NEURA_ADMIN_PASSWORD", "admin")
+os.environ["NEURA_ADMIN_PASSWORD"] = "admin"
 
 _proj = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_proj))
